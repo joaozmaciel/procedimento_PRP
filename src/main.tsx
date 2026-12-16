@@ -1,0 +1,18 @@
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import '@fontsource-variable/inter'
+import '@fontsource-variable/manrope'
+import './estilos.css'
+import { App } from './App'
+
+const raiz = document.getElementById('root')
+
+if (!raiz) {
+  throw new Error('Elemento #root não encontrado no index.html.')
+}
+
+createRoot(raiz).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)

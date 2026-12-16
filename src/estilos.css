@@ -1,0 +1,232 @@
+@import 'tailwindcss';
+
+/*
+ * Identidade visual "PROCEDIMENTO PRP" — VMclínica.
+ *
+ * Direção de arte: editorial clínico moderno. Porcelana quente como base,
+ * tinta azul-petróleo para autoridade e âmbar de plasma como acento.
+ * O dourado é reservado a destaques, hierarquia e microinterações; o texto
+ * corrente permanece em tinta escura para alto contraste e leitura longa.
+ */
+@theme {
+  --font-sans:
+    'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system,
+    'Segoe UI', sans-serif;
+  --font-display:
+    'Manrope Variable', 'Manrope', 'Inter Variable', ui-sans-serif, system-ui,
+    sans-serif;
+
+  /* Âmbar / plasma — cor de marca e destaque */
+  --color-marca-50: #fbf7ed;
+  --color-marca-100: #f5ebd4;
+  --color-marca-200: #ead4a8;
+  --color-marca-300: #ddba7a;
+  --color-marca-400: #cfa050;
+  --color-marca-500: #c08a35;
+  --color-marca-600: #a9752b;
+  --color-marca-700: #8b5c25;
+  --color-marca-800: #714a24;
+  --color-marca-900: #5e3e22;
+  --color-marca-950: #362012;
+
+  /* Tinta azul-petróleo — texto, sidebar e superfícies escuras */
+  --color-tinta-50: #f2f6f8;
+  --color-tinta-100: #e2ebef;
+  --color-tinta-200: #c6d6de;
+  --color-tinta-300: #9cb5c2;
+  --color-tinta-400: #6b8b9c;
+  --color-tinta-500: #4d6d7f;
+  --color-tinta-600: #3a5768;
+  --color-tinta-700: #2c4454;
+  --color-tinta-800: #1b3040;
+  --color-tinta-900: #0b1d2a;
+  --color-tinta-950: #061520;
+
+  /* Porcelana / linho — fundos e cartões quentes */
+  --color-porcelana-50: #fbf9f5;
+  --color-porcelana-100: #f5f0e8;
+  --color-porcelana-200: #ebe3d7;
+  --color-porcelana-300: #dcd0bf;
+  --color-porcelana-400: #c8b8a2;
+
+  /* Vinho — exclusões, cancelamentos e alertas de dados */
+  --color-vinho-50: #fbf1f2;
+  --color-vinho-100: #f6dfe2;
+  --color-vinho-200: #ecc1c7;
+  --color-vinho-300: #dc98a2;
+  --color-vinho-400: #c56c7a;
+  --color-vinho-500: #a94b5b;
+  --color-vinho-600: #8f3748;
+  --color-vinho-700: #7a2e3b;
+  --color-vinho-800: #63232e;
+  --color-vinho-900: #4f1d26;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-porcelana-50 text-tinta-900 antialiased;
+    background-image:
+      radial-gradient(
+        70rem 55rem at 92% -12%,
+        rgb(192 138 53 / 0.1),
+        transparent 62%
+      ),
+      radial-gradient(
+        55rem 45rem at -12% 108%,
+        rgb(11 29 42 / 0.06),
+        transparent 60%
+      );
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    @apply bg-marca-200 text-marca-950;
+  }
+
+  input[type='date']::-webkit-calendar-picker-indicator,
+  input[type='time']::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.55;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(220 208 191) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background-color: rgb(220 208 191);
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+}
+
+/* Linhas concêntricas inspiradas no material da terapia PRP. */
+.aneis-prp {
+  background-image: repeating-radial-gradient(
+    circle at center,
+    rgb(234 212 168 / 0.22) 0 1px,
+    transparent 1px 42px
+  );
+}
+
+/* Textura sutil de papel para o documento exportável. */
+.papel-relatorio {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.92), rgb(255 255 255 / 0.92)),
+    repeating-linear-gradient(
+      0deg,
+      rgb(11 29 42 / 0.012) 0 1px,
+      transparent 1px 28px
+    );
+}
+
+/* --------------------------------------------------------------------------
+ * Impressão / PDF
+ * A tela de relatório marca menus, filtros e botões com `.nao-imprimir`.
+ * O cabeçalho institucional usa `.somente-impressao`.
+ * -------------------------------------------------------------------------- */
+.somente-impressao {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm 11mm 12mm;
+  }
+
+  .nao-imprimir {
+    display: none !important;
+  }
+
+  .somente-impressao {
+    display: block !important;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  body {
+    font-size: 10.5px;
+    color: #0b1d2a;
+    background-image: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .cartao-impressao,
+  .documento-relatorio {
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+  }
+
+  .documento-relatorio {
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .documento-relatorio .barra-documento {
+    background: #0b1d2a !important;
+  }
+
+  .cartao-documento {
+    break-inside: avoid;
+  }
+
+  .tabela-relatorio {
+    width: 100% !important;
+    min-width: 0 !important;
+    font-size: 8px !important;
+  }
+
+  .tabela-relatorio th,
+  .tabela-relatorio td {
+    padding: 4px 5px !important;
+    border-color: #dce5ea !important;
+  }
+
+  .tabela-relatorio thead {
+    display: table-header-group;
+  }
+
+  .tabela-relatorio th {
+    background: #0b1d2a !important;
+    color: #ffffff !important;
+    border-bottom: 1px solid #0b1d2a !important;
+  }
+
+  .tabela-relatorio tr {
+    break-inside: avoid;
+  }
+
+  .tabela-relatorio tbody tr:nth-child(even) {
+    background: #f1f6f9 !important;
+  }
+
+  /* Evita imprimir a URL de links (ex.: "mailto:"). */
+  a[href]::after {
+    content: '';
+  }
+}

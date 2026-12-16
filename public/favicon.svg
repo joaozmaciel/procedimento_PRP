@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="PROCEDIMENTO PRP">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2dd4bf" />
+      <stop offset="1" stop-color="#0f766e" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#g)" />
+  <path d="M32 12c7.2 9.2 13.5 16.4 13.5 23.2A13.5 13.5 0 1 1 18.5 35.2C18.5 28.4 24.8 21.2 32 12Z" fill="#ecfeff" />
+  <path d="M26 35.5a6 6 0 0 0 6 6" fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round" />
+</svg>
