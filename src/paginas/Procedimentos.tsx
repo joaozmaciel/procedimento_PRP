@@ -17,10 +17,15 @@ import type {
   Procedimento,
   ResultadoPaginado,
 } from '../lib/tipos'
-import { filtrosParaUrl, intervaloInvalido } from '../lib/filtros'
+import { descreverPeriodo, filtrosParaUrl } from '../lib/filtros'
 import { mensagemDeErro } from '../lib/erros'
-import { formatarData, formatarHorario } from '../lib/formatadores'
+import {
+  formatarData,
+  formatarDataHora,
+  formatarHorario,
+} from '../lib/formatadores'
 import { CabecalhoPagina } from '../componentes/ui/CabecalhoPagina'
+import { IconePRP } from '../componentes/ui/IconePRP'
 import { Botao, classesBotao } from '../componentes/ui/Botao'
 import { AvisoSensivel } from '../componentes/ui/AvisoSensivel'
 import { EstadoVazio } from '../componentes/ui/Carregando'
@@ -38,15 +43,22 @@ const OPCOES_VAZIAS: OpcoesFiltros = {
 
 function EsqueletoTabela() {
   return (
-    <div className="divide-y divide-porcelana-100" aria-hidden>
+    <div
+      className="overflow-hidden rounded-lg border border-porcelana-200"
+      aria-hidden
+    >
+      <div className="h-10 bg-tinta-950" />
       {Array.from({ length: 6 }).map((_, indice) => (
-        <div key={indice} className="flex animate-pulse items-center gap-4 px-5 py-4">
-          <div className="h-9 w-20 rounded-lg bg-porcelana-100" />
-          <div className="h-9 w-14 rounded-lg bg-porcelana-100" />
-          <div className="h-4 flex-1 rounded bg-porcelana-100" />
-          <div className="hidden h-4 w-40 rounded bg-porcelana-100 md:block" />
-          <div className="hidden h-4 w-28 rounded bg-porcelana-100 lg:block" />
-          <div className="h-7 w-20 rounded-full bg-porcelana-100" />
+        <div
+          key={indice}
+          className="flex animate-pulse items-center gap-4 border-b border-porcelana-100 px-4 py-4 last:border-b-0"
+        >
+          <div className="h-3.5 w-24 rounded bg-porcelana-100" />
+          <div className="h-3.5 w-40 rounded bg-porcelana-100" />
+          <div className="h-3.5 flex-1 rounded bg-porcelana-100" />
+          <div className="hidden h-3.5 w-28 rounded bg-porcelana-100 md:block" />
+          <div className="hidden h-3.5 w-24 rounded bg-porcelana-100 lg:block" />
+          <div className="h-7 w-16 rounded bg-porcelana-100" />
         </div>
       ))}
     </div>
@@ -68,6 +80,7 @@ export function PaginaProcedimentos() {
   const [versao, setVersao] = useState(0)
   const [processandoId, setProcessandoId] = useState<string | null>(null)
   const [cancelando, setCancelando] = useState<Procedimento | null>(null)
+  const [atualizadoEm, setAtualizadoEm] = useState(new Date())
 
   const chaveFiltros = JSON.stringify(filtros)
 
@@ -79,7 +92,9 @@ export function PaginaProcedimentos() {
     repositorio
       .listar(filtros, pagina, POR_PAGINA)
       .then((resposta) => {
-        if (ativo) setResultado(resposta)
+        if (!ativo) return
+        setResultado(resposta)
+        setAtualizadoEm(new Date())
       })
       .catch((falha) => {
         if (ativo) setErro(mensagemDeErro(falha))
@@ -138,6 +153,27 @@ export function PaginaProcedimentos() {
   const retorno = paramsAtuais
     ? `/procedimentos?${paramsAtuais}`
     : '/procedimentos'
+  const emitidoEm = formatarDataHora(atualizadoEm.toISOString()).replace(
+    ',',
+    ' às',
+  )
+  const semFiltros =
+    !filtros.busca &&
+    !filtros.local &&
+    !filtros.medico &&
+    !filtros.assistente &&
+    !filtros.incluirCancelados
+  const filtroResumo = semFiltros
+    ? 'Todos os locais e médicos'
+    : [
+        filtros.local || 'Todos os locais',
+        filtros.medico || 'Todos os médicos',
+        filtros.assistente || 'Todos os assistentes',
+        filtros.busca ? `Paciente: ${filtros.busca}` : null,
+        filtros.incluirCancelados ? 'Inclui cancelados' : null,
+      ]
+        .filter(Boolean)
+        .join(' · ')
 
   async function confirmarCancelamento() {
     if (!cancelando || processandoId) return
@@ -188,20 +224,11 @@ export function PaginaProcedimentos() {
         </Link>
       </CabecalhoPagina>
 
-      <div className="mb-5 space-y-5">
-        <MetricasProcedimentos
-          total={total}
-          exibidos={itens.length}
-          pagina={pagina}
-          totalPaginas={totalPaginas}
-          locais={locaisNaPagina}
-          equipe={equipeNaPagina}
-        />
-
+      <div className="nao-imprimir mb-5">
         <AvisoSensivel compacto />
       </div>
 
-      <div className="space-y-5">
+      <div className="nao-imprimir mb-5">
         <FiltrosProcedimentos
           filtros={filtros}
           busca={busca}
@@ -210,134 +237,214 @@ export function PaginaProcedimentos() {
           aoMudar={atualizar}
           aoLimpar={limpar}
         />
+      </div>
 
-        <section className="overflow-hidden rounded-3xl border border-porcelana-200 bg-white/85 shadow-[0_1px_2px_rgba(11,29,42,0.04)] backdrop-blur">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-porcelana-200/80 px-5 py-4">
-            <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-porcelana-100 text-tinta-600">
-                <ClipboardX className="h-4 w-4" aria-hidden />
+      <div className="documento-relatorio mx-auto w-full max-w-[1200px] overflow-hidden rounded-2xl border border-porcelana-200 bg-white shadow-[0_18px_50px_-38px_rgba(11,29,42,0.45)]">
+        <div className="barra-documento h-1.5 bg-tinta-950" aria-hidden />
+
+        {/* Cabeçalho do documento — mesmo padrão institucional do relatório */}
+        <header className="px-6 pb-4 pt-7 sm:px-9">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+            <div className="flex shrink-0 items-center gap-3">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-marca-50 to-[#F2E2C2] ring-1 ring-marca-300/70">
+                <IconePRP className="h-8 w-6" />
               </span>
               <div>
-                <h2 className="font-display text-sm font-extrabold text-tinta-950">
-                  Registros encontrados
-                </h2>
-                <p className="mt-0.5 text-[11px] text-tinta-500">
-                  {carregando
-                    ? 'Carregando procedimentos…'
-                    : `${total} registro${total === 1 ? '' : 's'}${
-                        filtros.incluirCancelados
-                          ? ' · inclui cancelados'
-                          : ' · somente ativos'
-                      }`}
+                <p className="font-display text-[23px] font-extrabold leading-none tracking-tight text-tinta-950">
+                  VM<span className="text-marca-600">clínica</span>
+                </p>
+                <p className="mt-1 text-[7.5px] font-bold uppercase tracking-[0.24em] text-tinta-400">
+                  Ortopedia e Reabilitação
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              {intervaloInvalido(filtros) && (
-                <span className="rounded-full border border-vinho-200 bg-vinho-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-vinho-700">
-                  Intervalo inválido
-                </span>
-              )}
-              <span className="rounded-full border border-porcelana-200 bg-porcelana-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-tinta-600">
-                Página {pagina} de {totalPaginas}
-              </span>
-            </div>
-          </div>
 
-          {carregando && !resultado ? (
-            <EsqueletoTabela />
-          ) : erro ? (
-            <div className="flex flex-col items-center gap-4 px-6 py-14 text-center">
-              <p className="max-w-md text-sm text-tinta-600">{erro}</p>
-              <Botao
-                variante="secundario"
-                onClick={() => setVersao((atual) => atual + 1)}
-              >
-                <RefreshCw className="h-4 w-4" aria-hidden />
-                Tentar novamente
-              </Botao>
-            </div>
-          ) : itens.length === 0 ? (
-            <EstadoVazio
-              icone={<ClipboardX className="h-6 w-6" aria-hidden />}
-              titulo="Nenhum procedimento encontrado"
-              descricao={
-                filtros.busca ||
-                filtros.de ||
-                filtros.ate ||
-                filtros.local ||
-                filtros.medico ||
-                filtros.assistente
-                  ? 'Tente ajustar os filtros ou limpar a busca para ver outros registros.'
-                  : 'Comece cadastrando o primeiro procedimento de PRP da clínica.'
-              }
-            >
-              {(filtros.busca ||
-                filtros.de ||
-                filtros.ate ||
-                filtros.local ||
-                filtros.medico ||
-                filtros.assistente) && (
-                <Botao variante="secundario" onClick={limpar}>
-                  Limpar filtros
-                </Botao>
-              )}
-              <Link
-                to="/procedimentos/novo"
-                state={{ retorno }}
-                className={classesBotao('primario')}
-              >
-                <Plus className="h-4 w-4" aria-hidden />
-                Novo procedimento
-              </Link>
-            </EstadoVazio>
-          ) : (
-            <div className={carregando ? 'opacity-60 transition' : ''}>
-              <p className="border-b border-porcelana-100 px-5 py-2 text-[10px] text-tinta-400 lg:hidden">
-                Deslize horizontalmente para ver todas as colunas.
+            <div
+              className="hidden h-12 w-px shrink-0 bg-porcelana-300 sm:block"
+              aria-hidden
+            />
+
+            <div className="min-w-0 flex-1">
+              <h2 className="font-display text-[22px] font-extrabold uppercase leading-tight tracking-tight text-tinta-950 sm:text-[24px]">
+                Controle de Procedimentos - PRP
+              </h2>
+              <p className="mt-1 text-[11px] font-medium text-tinta-500">
+                Terapia de Plasma Rico em Plaquetas | Registro Operacional
               </p>
-              <TabelaProcedimentos
-                procedimentos={itens}
-                usuario={usuario}
-                retorno={retorno}
-                processandoId={processandoId}
-                aoCancelar={setCancelando}
-                aoRestaurar={restaurar}
-              />
             </div>
-          )}
 
-          <div className="flex flex-col gap-3 border-t border-porcelana-200/80 bg-porcelana-50/40 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-tinta-500">
-              {total === 0
-                ? 'Nenhum registro para exibir'
-                : `Exibindo ${primeiro}–${ultimo} de ${total}`}
-            </p>
-            <div className="flex items-center gap-2">
-              <Botao
-                variante="secundario"
-                tamanho="sm"
-                disabled={pagina <= 1 || carregando}
-                onClick={() => irParaPagina(pagina - 1)}
+            <div className="flex shrink-0 flex-col items-start gap-1 sm:items-end">
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] ${
+                  filtros.incluirCancelados
+                    ? 'border-vinho-200 bg-vinho-50 text-vinho-700'
+                    : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                }`}
               >
-                <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
-                Anterior
-              </Botao>
-              <span className="rounded-lg border border-porcelana-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold tabular-nums text-tinta-600">
-                {pagina} / {totalPaginas}
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    filtros.incluirCancelados ? 'bg-vinho-500' : 'bg-emerald-500'
+                  }`}
+                  aria-hidden
+                />
+                {filtros.incluirCancelados ? 'Inclui cancelados' : 'Somente ativos'}
               </span>
-              <Botao
-                variante="secundario"
-                tamanho="sm"
-                disabled={pagina >= totalPaginas || carregando}
-                onClick={() => irParaPagina(pagina + 1)}
-              >
-                Próxima
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-              </Botao>
+              <span className="text-[9px] font-medium tabular-nums text-tinta-400">
+                {carregando && !resultado
+                  ? 'Carregando registros…'
+                  : `${total} registro${total === 1 ? '' : 's'} no recorte`}
+              </span>
             </div>
           </div>
-        </section>
+        </header>
+
+        {/* Faixa de metadados */}
+        <dl className="flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-tinta-900/15 px-6 py-3 text-[10.5px] sm:px-9">
+          <div className="flex items-baseline gap-1.5">
+            <dt className="font-bold text-tinta-900">Período:</dt>
+            <dd className="text-tinta-700">{descreverPeriodo(filtros)}</dd>
+          </div>
+          <span
+            className="hidden h-4 w-px bg-tinta-900/15 sm:block"
+            aria-hidden
+          />
+          <div className="flex items-baseline gap-1.5">
+            <dt className="font-bold text-tinta-900">Atualizado em:</dt>
+            <dd className="tabular-nums text-tinta-700">{emitidoEm}</dd>
+          </div>
+          <span
+            className="hidden h-4 w-px bg-tinta-900/15 sm:block"
+            aria-hidden
+          />
+          <div className="flex min-w-0 flex-1 items-baseline gap-1.5">
+            <dt className="shrink-0 font-bold text-tinta-900">Filtro:</dt>
+            <dd className="min-w-0 text-tinta-700">{filtroResumo}</dd>
+          </div>
+          <span
+            className="hidden h-4 w-px bg-tinta-900/15 sm:block"
+            aria-hidden
+          />
+          <div className="flex items-baseline gap-1.5">
+            <dt className="font-bold text-tinta-900">Página:</dt>
+            <dd className="tabular-nums text-tinta-700">
+              {pagina} de {totalPaginas}
+            </dd>
+          </div>
+        </dl>
+
+        <div className="px-6 pt-6 sm:px-9">
+          <MetricasProcedimentos
+            total={total}
+            exibidos={itens.length}
+            pagina={pagina}
+            totalPaginas={totalPaginas}
+            locais={locaisNaPagina}
+            equipe={equipeNaPagina}
+          />
+
+          <p className="mt-3 text-[10px] text-tinta-400 min-[1440px]:hidden">
+            Deslize horizontalmente para ver todas as colunas.
+          </p>
+
+          <div className="mt-5 overflow-x-auto">
+            {carregando && !resultado ? (
+              <EsqueletoTabela />
+            ) : erro ? (
+              <div className="flex flex-col items-center gap-4 px-6 py-14 text-center">
+                <p className="max-w-md text-sm text-tinta-600">{erro}</p>
+                <Botao
+                  variante="secundario"
+                  onClick={() => setVersao((atual) => atual + 1)}
+                >
+                  <RefreshCw className="h-4 w-4" aria-hidden />
+                  Tentar novamente
+                </Botao>
+              </div>
+            ) : itens.length === 0 ? (
+              <EstadoVazio
+                icone={<ClipboardX className="h-6 w-6" aria-hidden />}
+                titulo="Nenhum procedimento encontrado"
+                descricao={
+                  filtros.busca ||
+                  filtros.de ||
+                  filtros.ate ||
+                  filtros.local ||
+                  filtros.medico ||
+                  filtros.assistente
+                    ? 'Tente ajustar os filtros ou limpar a busca para ver outros registros.'
+                    : 'Comece cadastrando o primeiro procedimento de PRP da clínica.'
+                }
+              >
+                {(filtros.busca ||
+                  filtros.de ||
+                  filtros.ate ||
+                  filtros.local ||
+                  filtros.medico ||
+                  filtros.assistente) && (
+                  <Botao variante="secundario" onClick={limpar}>
+                    Limpar filtros
+                  </Botao>
+                )}
+                <Link
+                  to="/procedimentos/novo"
+                  state={{ retorno }}
+                  className={classesBotao('primario')}
+                >
+                  <Plus className="h-4 w-4" aria-hidden />
+                  Novo procedimento
+                </Link>
+              </EstadoVazio>
+            ) : (
+              <div className={carregando ? 'opacity-60 transition' : ''}>
+                <TabelaProcedimentos
+                  procedimentos={itens}
+                  usuario={usuario}
+                  retorno={retorno}
+                  processandoId={processandoId}
+                  aoCancelar={setCancelando}
+                  aoRestaurar={restaurar}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-6 flex flex-col gap-3 border-t border-porcelana-200 bg-porcelana-50/50 px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-9">
+          <p className="text-xs text-tinta-500">
+            {total === 0
+              ? 'Nenhum registro para exibir'
+              : `Exibindo ${primeiro}–${ultimo} de ${total}`}
+          </p>
+          <div className="flex items-center gap-2">
+            <Botao
+              variante="secundario"
+              tamanho="sm"
+              disabled={pagina <= 1 || carregando}
+              onClick={() => irParaPagina(pagina - 1)}
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+              Anterior
+            </Botao>
+            <span className="rounded-lg border border-porcelana-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold tabular-nums text-tinta-600">
+              {pagina} / {totalPaginas}
+            </span>
+            <Botao
+              variante="secundario"
+              tamanho="sm"
+              disabled={pagina >= totalPaginas || carregando}
+              onClick={() => irParaPagina(pagina + 1)}
+            >
+              Próxima
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+            </Botao>
+          </div>
+        </div>
+
+        <footer className="border-t border-porcelana-200 px-6 py-4 text-center text-[9px] leading-relaxed text-tinta-400 sm:px-9">
+          VMclínica Ortopedia &amp; Reabilitação · Sistema Procedimento PRP ·
+          Listagem operacional sujeita a auditoria · Dados protegidos pela
+          LGPD.
+        </footer>
       </div>
 
       <ModalConfirmacao

@@ -55,23 +55,31 @@ Escala principal:
 - Cartões com raio de 24 px, borda de 1 px em porcelana 200 e sombra curta
   (`0 1px 2px`) para leitura calma, sem “flutuação” excessiva.
 - Áreas de dados usam raio menor (8–12 px) para preservar densidade.
-- Cabeçalho, filtros, indicadores e tabela formam uma sequência vertical clara:
-  contexto → números → refinamento → registros.
+- Cabeçalho, filtros e documento formam uma sequência vertical clara:
+  contexto → refinamento → indicadores → registros.
 
 ## Hierarquia da listagem
 
+A tela de procedimentos usa a mesma linguagem editorial do relatório:
+
 1. **Cabeçalho institucional** — marca VMclínica, produto PROCEDIMENTO PRP e
    contexto da tela.
-2. **Indicadores** — total filtrado em cartão escuro (foco), demais métricas em
-   cartões claros.
-3. **Filtros** — painel único, com busca ampla, datas, local, médico, assistente
-   e opção de incluir cancelados.
-4. **Tabela** — exatamente oito colunas: Data, Horário, Paciente, Local de
-   Atendimento, Médico, Assistente, Anotações e Ações. O status é comunicado
-   dentro da célula do paciente, sem criar uma nona coluna.
+2. **Documento** — cartão branco com faixa superior em tinta, marca VMclínica
+   com o tubo centrifugado, título **Controle de Procedimentos - PRP**, faixa
+   de metadados (período, atualização, filtro e página) e status do recorte
+   (somente ativos ou inclui cancelados).
+3. **Indicadores** — quatro cartões no padrão do relatório: dois em plasma
+   (total filtrado e registros da página) e dois em azul clínico (locais e
+   equipe).
+4. **Filtros** — painel único acima do documento, com busca ampla, datas, local,
+   médico, assistente e opção de incluir cancelados.
+5. **Tabela** — sete colunas: Data / Hora, Paciente, Local de Atendimento,
+   Médico, Assistente, Anotações e Ações. O status é comunicado dentro da célula
+   do paciente.
+6. **Rodapé operacional** — paginação, totais exibidos e nota de auditoria/LGPD.
 
-As anotações recebem um bloco próprio, com fundo levemente aquecido e limite de
-duas linhas; o texto completo permanece disponível no `title` e no relatório.
+As anotações usam limite de duas linhas; o texto completo permanece disponível
+no `title` e no relatório.
 
 ## Relatórios e impressão
 
