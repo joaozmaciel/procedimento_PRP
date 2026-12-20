@@ -20,7 +20,6 @@ const CHAVE_SESSAO_DEMO = 'prp:sessao-demo:v1'
 interface ContextoAutenticacao {
   usuario: Usuario | null
   carregando: boolean
-  modoDemo: boolean
   entrar: (email: string, senha: string) => Promise<void>
   sair: () => Promise<void>
 }
@@ -40,10 +39,7 @@ function usuarioDemo(email: string): Usuario {
   return {
     id: 'demo-admin',
     email,
-    nome:
-      email === 'demo@prp.local'
-        ? 'Administrador demo'
-        : nomePorEmail(email),
+    nome: nomePorEmail(email),
     papel: 'admin',
   }
 }
@@ -118,8 +114,13 @@ export function ProvedorAutenticacao({ children }: { children: ReactNode }) {
       return
     }
 
+    if (!supabase) {
+      setCarregando(false)
+      return
+    }
+
     let ativo = true
-    const cliente = supabase!
+    const cliente = supabase
 
     cliente.auth
       .getSession()
@@ -182,7 +183,13 @@ export function ProvedorAutenticacao({ children }: { children: ReactNode }) {
       return
     }
 
-    const { data, error } = await supabase!.auth.signInWithPassword({
+    if (!supabase) {
+      throw new Error(
+        'Serviço de autenticação indisponível. Tente novamente mais tarde.',
+      )
+    }
+
+    const { data, error } = await supabase.auth.signInWithPassword({
       email: emailLimpo,
       password: senha,
     })
@@ -197,14 +204,16 @@ export function ProvedorAutenticacao({ children }: { children: ReactNode }) {
       setUsuario(null)
       return
     }
-    await supabase!.auth.signOut()
+    if (!supabase) {
+      setUsuario(null)
+      return
+    }
+    await supabase.auth.signOut()
     setUsuario(null)
   }
 
   return (
-    <Contexto.Provider
-      value={{ usuario, carregando, modoDemo, entrar, sair }}
-    >
+    <Contexto.Provider value={{ usuario, carregando, entrar, sair }}>
       {children}
     </Contexto.Provider>
   )

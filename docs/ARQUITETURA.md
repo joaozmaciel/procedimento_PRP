@@ -11,7 +11,7 @@ O sistema registra procedimentos de PRP e gera relatórios consolidados para exp
 1. **Simplicidade operacional** — uma SPA + Postgres gerenciado.
 2. **Autorização no banco** — RLS como barreira principal, não apenas a UI.
 3. **Rastreabilidade** — autoria, timestamps, cancelamento lógico e auditoria de exportações.
-4. **Baixo acoplamento** — a interface conversa com uma interface de repositório, permitindo Supabase em produção e localStorage na demonstração.
+4. **Baixo acoplamento** — a interface conversa com uma interface de repositório, permitindo Supabase em produção e localStorage apenas no modo de desenvolvimento.
 5. **Exportação consciente** — confirmação, finalidade e registro antes de liberar o arquivo.
 
 ---
@@ -27,14 +27,14 @@ flowchart LR
   P --> T1[(perfis)]
   P --> T2[(procedimentos_prp)]
   P --> T3[(exportacoes_auditoria)]
-  B -. modo demo .-> L[(localStorage)]
+  B -. modo demo (dev) .-> L[(localStorage)]
 ```
 
 - **SPA React**: renderiza telas, valida formulários e monta exportações.
 - **Supabase Auth**: e-mail/senha, sessão JWT e refresh.
 - **PostgreSQL/PostgREST**: persistência e API REST gerada.
 - **RLS**: toda consulta/escrita passa pelas políticas do banco.
-- **Adaptador de repositório**: troca Supabase ↔ localStorage sem alterar as páginas.
+- **Adaptador de repositório**: troca Supabase ↔ localStorage (somente desenvolvimento) sem alterar as páginas.
 
 ### 2.1 Por que não um backend próprio?
 
@@ -397,7 +397,7 @@ Em produção, faça testes com dois usuários reais (um admin e um profissional
 | Relatório carrega todos os filtrados | Simples e exportável; não escala para dezenas de milhares. |
 | CSV gerado no cliente | Sem custo de servidor; arquivo fica no dispositivo. |
 | PDF via impressão | Zero dependências; layout depende do navegador. |
-| Demo com localStorage | Ótimo para avaliação; não é seguro para dados reais. |
+| Demo com localStorage (somente dev) | Ótimo para avaliação local; não é seguro para dados reais e não roda em produção. |
 | Admin por SQL | Simples; uma tela administrativa seria melhor para operação. |
 | Exclusão lógica | Preserva auditoria; exige filtrar status nas consultas. |
 

@@ -2,7 +2,7 @@
 
 Sistema web para **registro de procedimentos de Plasma Rico em Plaquetas (PRP)** e **geração de relatórios consolidados** com exportação para CSV, XLSX e PDF/impressão.
 
-> **Modo demonstração:** sem credenciais do Supabase, a aplicação roda com dados fictícios salvos apenas no `localStorage` do navegador. Nenhum dado real é enviado para servidores nesse modo.
+> **Modo demonstração (apenas desenvolvimento):** sem credenciais do Supabase, o `npm run dev` usa dados fictícios salvos no `localStorage` do navegador. Em produção, a aplicação exige as variáveis do Supabase e bloqueia o login sem elas.
 
 ---
 
@@ -26,7 +26,7 @@ Sistema web para **registro de procedimentos de Plasma Rico em Plaquetas (PRP)**
 
 ## O que já está pronto
 
-- Login (Supabase Auth em produção / sessão fictícia na demonstração).
+- Login com Supabase Auth (sessão fictícia apenas em desenvolvimento sem credenciais).
 - Cadastro, edição, cancelamento com confirmação e restauração de procedimentos.
 - Exclusão lógica (o histórico é preservado para auditoria).
 - Listagem com busca por paciente e filtros por:
@@ -87,7 +87,7 @@ RepositorioProcedimentos (interface)
         └── repositorioDemo      → localStorage (demonstração)
 ```
 
-Assim, as telas não dependem diretamente do Supabase e o modo demonstração continua funcional.
+Assim, as telas não dependem diretamente do Supabase; o modo demonstração fica restrito ao ambiente de desenvolvimento.
 
 ---
 
@@ -102,12 +102,7 @@ npm run dev
 
 Abra `http://localhost:5173`.
 
-No modo demonstração:
-
-- e-mail: `demo@prp.local`
-- senha: `prp-demo-2026`
-
-Os campos já vêm preenchidos. Qualquer e-mail válido com senha de 6+ caracteres também entra no modo demo.
+Sem `.env`, o `npm run dev` inicia em modo demonstração local: qualquer e-mail válido com senha de 6+ caracteres entra e os dados ficam no `localStorage` do navegador. Para usar o Supabase, configure o `.env` conforme a seção abaixo.
 
 ---
 
@@ -141,6 +136,7 @@ Os campos já vêm preenchidos. Qualquer e-mail válido com senha de 6+ caracter
    O SQL Editor roda como contexto administrativo; o trigger de proteção permite a alteração porque `auth.uid()` é nulo nesse contexto.
 
 6. Se a confirmação de e-mail estiver habilitada no Supabase, confirme o usuário antes do primeiro login.
+7. **Na Vercel**, adicione as mesmas variáveis em **Settings → Environment Variables** (Production e Preview) e faça um novo deploy. O Vite embute as variáveis no build, então alterá-las exige redeploy. Sem elas, o login em produção fica indisponível.
 
 > **Dica:** em produção, mantenha a confirmação de e-mail ativada, defina política de senha forte e habilite MFA quando disponível.
 
@@ -346,7 +342,7 @@ O fluxo completo (login → cadastro → edição → cancelamento → restaura�
 - O XLSX usa um gerador Open XML próprio: cobre as duas abas do relatório, mas não fórmulas, gráficos ou formatação condicional.
 - Não há tela administrativa de usuários; a promoção a admin é feita via SQL.
 - Não há fluxo de “esqueci minha senha” na UI (pode ser adicionado com `resetPasswordForEmail`).
-- O modo demonstração não é seguro para dados reais por definição: usa `localStorage`.
+- O modo demonstração existe apenas em desenvolvimento e não é seguro para dados reais: usa `localStorage`.
 
 Sugestões de evolução:
 

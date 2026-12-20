@@ -29,7 +29,7 @@ const navegacao = [
 ]
 
 export function Layout() {
-  const { usuario, sair, modoDemo } = useAutenticacao()
+  const { usuario, sair } = useAutenticacao()
   const { notificar } = useAvisos()
   const navigate = useNavigate()
   const [menuAberto, setMenuAberto] = useState(false)
@@ -87,17 +87,6 @@ export function Layout() {
             <X className="h-5 w-5" aria-hidden />
           </button>
         </div>
-
-        {modoDemo && (
-          <div className="relative mx-4 mb-6 rounded-xl border border-marca-400/25 bg-marca-400/10 px-3 py-2.5">
-            <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-marca-300">
-              Modo demonstração
-            </p>
-            <p className="mt-1 text-[11px] leading-relaxed text-marca-100/60">
-              Dados salvos apenas neste navegador.
-            </p>
-          </div>
-        )}
 
         <nav className="relative flex-1 px-3" aria-label="Navegação principal">
           <p className="px-3 pb-3 text-[9px] font-bold uppercase tracking-[0.24em] text-tinta-500">

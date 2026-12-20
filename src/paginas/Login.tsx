@@ -6,7 +6,6 @@ import {
   Eye,
   EyeOff,
   FileBarChart2,
-  FlaskConical,
   LockKeyhole,
   Mail,
   ShieldCheck,
@@ -37,13 +36,13 @@ const destaques = [
 ]
 
 export function PaginaLogin() {
-  const { usuario, carregando, entrar, modoDemo } = useAutenticacao()
+  const { usuario, carregando, entrar } = useAutenticacao()
   const location = useLocation()
   const destino =
     (location.state as { de?: string } | null)?.de ?? '/procedimentos'
 
-  const [email, setEmail] = useState(modoDemo ? 'demo@prp.local' : '')
-  const [senha, setSenha] = useState(modoDemo ? 'prp-demo-2026' : '')
+  const [email, setEmail] = useState('')
+  const [senha, setSenha] = useState('')
   const [mostrarSenha, setMostrarSenha] = useState(false)
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
@@ -191,30 +190,6 @@ export function PaginaLogin() {
               Use suas credenciais institucionais para continuar.
             </p>
 
-            {modoDemo && (
-              <div className="mt-5 rounded-xl border border-marca-200 bg-marca-50/80 p-3.5">
-                <div className="flex items-start gap-2.5">
-                  <FlaskConical
-                    className="mt-0.5 h-4 w-4 shrink-0 text-marca-700"
-                    aria-hidden
-                  />
-                  <div className="text-xs leading-relaxed text-marca-950">
-                    <p className="font-bold">Modo demonstração ativo</p>
-                    <p className="mt-1 text-marca-900/80">
-                      Sem Supabase configurado, os dados ficam apenas neste
-                      navegador. Use as credenciais já preenchidas ou qualquer
-                      e-mail válido com senha de 6+ caracteres.
-                    </p>
-                    <p className="mt-2 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-white/70 px-2 py-1 font-mono text-[10px] text-marca-800 ring-1 ring-marca-200">
-                      <span>demo@prp.local</span>
-                      <span className="text-marca-300">·</span>
-                      <span>prp-demo-2026</span>
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-
             <form className="mt-6 space-y-4" onSubmit={enviar} noValidate>
               {erro && (
                 <div
@@ -279,9 +254,7 @@ export function PaginaLogin() {
                 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-marca-600"
                 aria-hidden
               />
-              {modoDemo
-                ? 'A autenticação real usa Supabase Auth + políticas RLS no PostgreSQL.'
-                : 'Sessão protegida pelo Supabase Auth. Acesso registrado.'}
+              Sessão protegida pelo Supabase Auth. Acesso registrado.
             </div>
 
             <p className="mt-5 text-center text-xs text-tinta-400">
